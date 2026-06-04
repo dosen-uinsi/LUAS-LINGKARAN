@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Luas Lingkaran ke Jajar Genjang</title>
+
+  <style>
+    :root {
+      --latar: #f5f5f4;
+      --panel: #ffffff;
+      --panel-lembut: #fafaf9;
+      --teks: #292524;
+      --teks-lembut: #57534e;
+      --utama: #b91c1c; 
+      --utama-tua: #7f1d1d;
+      --emas: #f59e0b; 
+      --emas-tua: #d97706;
+      --aksen: #ea580c;
+      --aksen-muda: #ffedd5;
+      --garis: #44403c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background:
+        radial-gradient(circle at 8% 6%, rgba(185, 28, 28, 0.08), transparent 30%),
+        radial-gradient(circle at 92% 0%, rgba(245, 158, 11, 0.08), transparent 28%),
+        linear-gradient(180deg, #fafaf9 0%, var(--latar) 100%);
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      color: var(--teks);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 960px;
+      min-height: 720px;
+      margin: 22px auto;
+      background: var(--panel);
+      border: 1px solid rgba(168, 162, 158, 0.3);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(41, 37, 36, 0.12);
+    }
+
+    .header {
+      padding: 26px 38px 22px;
+      background: linear-gradient(135deg, #292524 0%, #44403c 100%);
+      border-bottom: 4px solid var(--utama);
+      color: #f5f5f4;
+    }
+
+    .kicker {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fde68a;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .formula {
+      font-size: 32px;
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: #ffffff;
+    }
+
+    .subtitle {
+      margin-top: 10px;
+      max-width: 760px;
+      color: #d6d3d1;
+      font-size: 17px;
+      line-height: 1.5;
+    }
+
+    .content {
+      padding: 18px 24px 24px;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      max-height: 470px;
+      display: block;
+      overflow: visible;
+    }
+
+    .visual-card { fill: #fffaf5; stroke: #fed7aa; stroke-width: 1.4; filter: drop-shadow(0 8px 16px rgba(41, 37, 36, 0.04)); }
+    .piece { stroke: rgba(41, 37, 36, 0.5); stroke-width: 0.9; stroke-linejoin: round; filter: none; }
+    .axis { stroke: var(--garis); stroke-width: 3.5; stroke-linecap: round; }
+    .tick { stroke: var(--garis); stroke-width: 4.5; stroke-linecap: round; }
+    .orange-outline { fill: none; stroke: var(--aksen); stroke-width: 5.5; stroke-linejoin: round; stroke-linecap: round; }
+    .concept-fill { fill: var(--aksen-muda); opacity: 0.4; }
+    .measure-line { stroke: var(--garis); stroke-width: 2.5; stroke-linecap: butt; marker-start: url(#arrowHead); marker-end: url(#arrowHead); }
+    .measure-dash { stroke: var(--garis); stroke-width: 1.7; stroke-dasharray: 5 5; stroke-linecap: butt; }
+    .guide { stroke: var(--garis); stroke-width: 3; stroke-dasharray: 8 6; }
+    .guide-solid { stroke: var(--garis); stroke-width: 3; }
+    .math-text { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 24px; fill: var(--teks); }
+    .stage-text { font-size: 20px; font-weight: 700; fill: var(--teks); }
+    .concept-text { font-size: 17px; fill: var(--teks); font-weight: 700; }
+    .concept-small { font-size: 16px; fill: var(--teks-lembut); }
+    .formula-svg { font-size: 22px; fill: var(--utama-tua); font-weight: 800; }
+    .badge { fill: #fff7ed; stroke: var(--emas-tua); stroke-width: 2; rx: 12; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 22px;
+      margin: 10px 12px 0;
+      padding: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #fafaf9 100%);
+      border: 1px solid #e7e5e4;
+      border-radius: 22px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 4px 12px rgba(41, 37, 36, 0.03);
+    }
+
+    .control {
+      min-width: 0;
+      padding: 14px 16px 16px;
+      background: white;
+      border: 1px solid #d6d3d1;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .slider-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .slider-title { font-size: 18px; font-weight: 800; color: var(--teks); }
+    
+    .value { display: inline-flex; align-items: center; justify-content: center; min-width: 54px; padding: 5px 12px; border-radius: 999px; background: #fee2e2; color: var(--utama-tua); font-size: 18px; font-weight: 800; }
+    .value-soft { background: #fef3c7; color: var(--emas-tua); }
+    
+    .mode { display: flex; justify-content: space-between; gap: 18px; margin-bottom: 8px; color: var(--emas-tua); font-size: 16px; font-weight: 800; }
+    
+    input[type="range"] { width: 100%; accent-color: var(--utama); cursor: pointer; margin-bottom: 8px; }
+    
+    .hint { margin-top: 8px; color: var(--teks-lembut); font-size: 14px; line-height: 1.4; }
+
+    /* Pengaturan Kecepatan */
+    .speed-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 0 4px 0;
+      font-size: 14px;
+      color: var(--teks-lembut);
+      font-weight: 600;
+    }
+
+    .speed-select {
+      padding: 6px 10px;
+      border: 1px solid #d6d3d1;
+      border-radius: 10px;
+      background: #fafaf9;
+      color: var(--teks);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+      outline: none;
+    }
+    
+    .speed-select:focus { border-color: var(--emas-tua); }
+
+    .step-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-step {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #d6d3d1;
+      border-radius: 12px;
+      background: #fafaf9;
+      color: var(--teks);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-step:hover:not(:disabled) {
+      background: #fef3c7;
+      border-color: var(--emas-tua);
+      color: var(--emas-tua);
+    }
+
+    .btn-step:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .toggle-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 14px 12px 4px;
+      padding: 14px 18px;
+      background: white;
+      border: 1px solid #d6d3d1;
+      border-radius: 18px;
+      cursor: pointer;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      background-color: #d6d3d1;
+      border-radius: 999px;
+      transition: 0.3s;
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      background-color: white;
+      border-radius: 50%;
+      transition: 0.3s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    input[type="checkbox"]:checked + .toggle-switch { background-color: var(--utama); }
+    input[type="checkbox"]:checked + .toggle-switch::after { transform: translateX(22px); }
+    input[type="checkbox"] { display: none; }
+    
+    .toggle-label { font-size: 16px; font-weight: 700; color: var(--teks); }
+
+    .info-card {
+      margin: 12px 12px 4px;
+      padding: 16px 18px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-left: 6px solid var(--aksen);
+      border-radius: 18px;
+      color: #7c2d12;
+      font-size: 17px;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    sup { font-size: 65%; }
+
+    @media (max-width: 768px) {
+      .app { margin: 0; border-radius: 0; min-height: 100vh; border-left: none; border-right: none; }
+      .header { padding: 20px 20px 16px; }
+      .content { padding: 12px; }
+      .controls { grid-template-columns: 1fr; margin: 8px 0; padding: 14px; gap: 16px; }
+      .info-card, .toggle-container { margin: 12px 0 0; }
+      svg { max-height: auto; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="kicker">Simulasi Lingkaran By Mathnology</div>
+      <div class="formula">Luas lingkaran = πr<sup>2</sup></div>
+      <div class="subtitle">Susun juring lingkaran menjadi pendekatan jajar genjang, lalu amati hubungan alas πr dan tinggi r.</div>
+    </header>
+
+    <main class="content">
+    <svg viewBox="0 0 960 470">
+      <defs>
+        <marker id="arrowHead" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto-start-reverse">
+          <path d="M 0 0 L 6 3 L 0 6 z" fill="#44403c"></path>
+        </marker>
+      </defs>
+
+      <rect class="visual-card" x="28" y="12" width="904" height="430" rx="24" />
+
+      <text id="stageText" class="stage-text" x="70" y="38">
+        Lingkaran dibagi menjadi beberapa juring.
+      </text>
+
+      <g id="axisGroup" opacity="0">
+        <line class="axis" x1="55" y1="315" x2="715" y2="315" />
+        <line class="tick" x1="55" y1="305" x2="55" y2="325" />
+        <line class="tick" x1="385" y1="305" x2="385" y2="325" />
+        <line class="tick" x1="715" y1="305" x2="715" y2="325" />
+        <text class="math-text" x="355" y="350">πr</text>
+        <text class="math-text" x="686" y="350">2πr</text>
+      </g>
+
+      <g id="radiusGuide">
+        <line class="guide" x1="42" y1="210" x2="42" y2="315" />
+        <line class="guide-solid" x1="30" y1="210" x2="54" y2="210" />
+        <line class="guide-solid" x1="30" y1="315" x2="54" y2="315" />
+        <text class="math-text" x="14" y="272">r</text>
+      </g>
+
+      <g id="conceptBack" opacity="0">
+        <polygon id="parallelogramFill" class="concept-fill" points="55,210 385,210 385,315 55,315" />
+      </g>
+
+      <g id="shadowGroup"></g>
+      <g id="pieces"></g>
+
+      <g id="conceptFront" opacity="0">
+        <polygon id="orangeOutline" class="orange-outline" points="55,210 385,210 385,315 55,315" />
+        <line id="baseArrow" class="measure-line" x1="55" y1="360" x2="385" y2="360" />
+        <line id="baseLeftGuide" class="measure-dash" x1="55" y1="315" x2="55" y2="360" />
+        <line id="baseRightGuide" class="measure-dash" x1="385" y1="315" x2="385" y2="360" />
+        <text id="baseLabel" class="concept-text" x="170" y="379">alas = ½ × 2πr = πr</text>
+        <line id="heightArrow" class="measure-line" x1="430" y1="210" x2="430" y2="315" />
+        <line id="heightTopGuide" class="measure-dash" x1="385" y1="210" x2="430" y2="210" />
+        <line id="heightBottomGuide" class="measure-dash" x1="385" y1="315" x2="430" y2="315" />
+        <text id="heightLabel" class="concept-text" x="452" y="268">tinggi = r</text>
+        <rect id="approachBadgeBox" class="badge" x="520" y="82" width="340" height="84" />
+        <text id="approachTitle" class="concept-text" x="538" y="113">Pendekatan jajar genjang</text>
+        <text id="approachText1" class="concept-small" x="538" y="139">Semakin banyak juring, tepi lengkung</text>
+        <text id="approachText2" class="concept-small" x="538" y="159">makin tampak seperti garis lurus.</text>
+        <text id="formulaGuide" class="formula-svg" x="470" y="390">Luas ≈ alas × tinggi = πr × r = πr²</text>
+      </g>
+    </svg>
+
+    <div class="controls">
+      <div class="control">
+        <div class="slider-header">
+          <span class="slider-title">Jumlah juring</span>
+          <span class="value"><span id="partsValue">64</span></span>
+        </div>
+        <input id="partsSlider" type="range" min="8" max="96" step="2" value="64">
+        <div class="hint">Perbanyak juring agar tepi susunan semakin mendekati garis lurus.</div>
+      </div>
+
+      <div class="control">
+        <div class="slider-header">
+          <span class="slider-title">Perubahan bentuk</span>
+          <span class="value value-soft" id="progressValue">0%</span>
+        </div>
+        <div class="mode">
+          <span>Lingkaran</span>
+          <span>Jajar genjang</span>
+        </div>
+        <input id="animateSlider" type="range" min="0" max="100" step="0.1" value="0">
+        
+        <div class="speed-container">
+          <span>Kecepatan Animasi:</span>
+          <select id="speedSelect" class="speed-select">
+            <option value="3000">Lambat</option>
+            <option value="800" selected>Normal</option>
+            <option value="400">Cepat</option>
+          </select>
+        </div>
+
+        <div class="step-buttons">
+          <button id="btnPrev" class="btn-step" disabled>⏪ Sebelumnya</button>
+          <button id="btnNext" class="btn-step">Selanjutnya ⏩</button>
+        </div>
+      </div>
+    </div>
+
+    <label class="toggle-container">
+      <input type="checkbox" id="guideToggle" checked>
+      <div class="toggle-switch"></div>
+      <span class="toggle-label">Tampilkan Garis Jajar Genjang & Rumus</span>
+    </label>
+
+    <div class="info-card" id="info">
+      Geser pengatur untuk melihat perubahan dari lingkaran ke pendekatan jajar genjang.
+    </div>
+    </main>
+  </div>
+
+  <script>
+    const piecesGroup = document.getElementById("pieces");
+    const shadowGroup = document.getElementById("shadowGroup");
+    const partsSlider = document.getElementById("partsSlider");
+    const animateSlider = document.getElementById("animateSlider");
+    const speedSelect = document.getElementById("speedSelect");
+    const partsValue = document.getElementById("partsValue");
+    const progressValue = document.getElementById("progressValue");
+    const info = document.getElementById("info");
+    const stageText = document.getElementById("stageText");
+    const radiusGuide = document.getElementById("radiusGuide");
+    const axisGroup = document.getElementById("axisGroup");
+    const conceptBack = document.getElementById("conceptBack");
+    const conceptFront = document.getElementById("conceptFront");
+    const parallelogramFill = document.getElementById("parallelogramFill");
+    const orangeOutline = document.getElementById("orangeOutline");
+    const baseArrow = document.getElementById("baseArrow");
+    const baseLeftGuide = document.getElementById("baseLeftGuide");
+    const baseRightGuide = document.getElementById("baseRightGuide");
+    const baseLabel = document.getElementById("baseLabel");
+    const heightArrow = document.getElementById("heightArrow");
+    const heightTopGuide = document.getElementById("heightTopGuide");
+    const heightBottomGuide = document.getElementById("heightBottomGuide");
+    const heightLabel = document.getElementById("heightLabel");
+    const formulaGuide = document.getElementById("formulaGuide");
+    const approachText1 = document.getElementById("approachText1");
+    const approachText2 = document.getElementById("approachText2");
+
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+    const guideToggle = document.getElementById("guideToggle");
+
+    const STEPS = [0, 34, 78, 100];
+    let animationFrameId = null;
+
+    const SAMPLE = 24;
+    const circleCX = 195;
+    const circleCY = 205;
+    const xStart = 55;
+    const yBase = 315;
+    const totalLength = 660;
+    const halfLength = totalLength / 2;
+    const r = 105;
+    const yTop = yBase - r;
+
+    function getSlant(total) {
+      const half = total / 2;
+      const width = halfLength / half;
+      return width / 2;
+    }
+
+    function clamp(v, min = 0, max = 1) { return Math.max(min, Math.min(max, v)); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function smooth(t) { t = clamp(t); return t * t * (3 - 2 * t); }
+    function easeOutCubic(t) { t = clamp(t); return 1 - Math.pow(1 - t, 3); }
+    function easeInOutCubic(t) {
+      t = clamp(t);
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+    function phase(progress, start, end) { return clamp((progress - start) / (end - start)); }
+    function delayedPhase(t, delay, duration) { return clamp((t - delay) / duration); }
+
+    function polygonToPath(points) {
+      let d = `M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`;
+      for (let i = 1; i < points.length; i++) {
+        d += ` L ${points[i].x.toFixed(2)} ${points[i].y.toFixed(2)}`;
+      }
+      return d + " Z";
+    }
+
+    function interpolatePoints(a, b, t) {
+      return a.map((p, i) => ({
+        x: lerp(p.x, b[i].x, t),
+        y: lerp(p.y, b[i].y, t)
+      }));
+    }
+
+    function movePoints(points, dx, dy) {
+      return points.map(p => ({ x: p.x + dx, y: p.y + dy }));
+    }
+
+    function getCircleSector(index, total) {
+      const step = Math.PI * 2 / total;
+      const start = -Math.PI / 2 + index * step;
+      const end = start + step;
+      const points = [];
+      points.push({ x: circleCX, y: circleCY });
+      for (let s = 0; s <= SAMPLE; s++) {
+        const a = start + (end - start) * (s / SAMPLE);
+        points.push({ x: circleCX + r * Math.cos(a), y: circleCY + r * Math.sin(a) });
+      }
+      points.push({ x: circleCX, y: circleCY });
+      return points;
+    }
+
+    function getUprightSector(cx, baseY, width, height) {
+      const bulge = Math.min(9, width * 0.12);
+      const points = [];
+      points.push({ x: cx, y: baseY - height });
+      for (let s = 0; s <= SAMPLE; s++) {
+        const t = s / SAMPLE;
+        points.push({
+          x: cx - width / 2 + width * t,
+          y: baseY + Math.sin(Math.PI * t) * bulge
+        });
+      }
+      points.push({ x: cx, y: baseY - height });
+      return points;
+    }
+
+    function getRowSector(index, total) {
+      const width = totalLength / total;
+      const cx = xStart + width * (index + 0.5);
+      return getUprightSector(cx, yBase, width, r);
+    }
+
+    function getFinalUprightSector(j, total) {
+      const half = total / 2;
+      const width = halfLength / half;
+      const bulge = Math.min(4.5, width * 0.07);
+      const bottomLeft = xStart + width * j;
+      const bottomRight = xStart + width * (j + 1);
+      const centerX = (bottomLeft + bottomRight) / 2;
+      const topApex = { x: centerX, y: yTop };
+      const points = [];
+      points.push(topApex);
+      for (let s = 0; s <= SAMPLE; s++) {
+        const t = s / SAMPLE;
+        points.push({
+          x: bottomLeft + (bottomRight - bottomLeft) * t,
+          y: yBase + Math.sin(Math.PI * t) * bulge
+        });
+      }
+      points.push(topApex);
+      return points;
+    }
+
+    function getFinalInvertedSector(j, total) {
+      const half = total / 2;
+      const width = halfLength / half;
+      const bulge = Math.min(4.5, width * 0.07);
+      const topLeft = xStart + width * (j + 0.5);
+      const topRight = xStart + width * (j + 1.5);
+      const centerX = (topLeft + topRight) / 2;
+      const bottomApex = { x: centerX, y: yBase };
+      const points = [];
+      points.push(bottomApex);
+      for (let s = 0; s <= SAMPLE; s++) {
+        const t = s / SAMPLE;
+        points.push({
+          x: topLeft + (topRight - topLeft) * t,
+          y: yTop - Math.sin(Math.PI * t) * bulge
+        });
+      }
+      points.push(bottomApex);
+      return points;
+    }
+
+    function getFinalSector(index, total) {
+      const half = total / 2;
+      if (index < half) return getFinalUprightSector(index, total);
+      return getFinalInvertedSector(index - half, total);
+    }
+
+    function getColor(index, total) {
+      return index < total / 2 ? "#b91c1c" : "#f59e0b";
+    }
+
+    function getAnimatedPoints(index, total, progress) {
+      const half = total / 2;
+      const circle = getCircleSector(index, total);
+      const row = getRowSector(index, total);
+      const final = getFinalSector(index, total);
+      const openStage = phase(progress, 0.00, 0.34);
+      const flyStage = phase(progress, 0.34, 0.78);
+
+      if (progress < 0.34) {
+        const delay = index * 0.012;
+        const local = delayedPhase(openStage, delay, 0.85);
+        const t = easeOutCubic(local);
+        let points = interpolatePoints(circle, row, t);
+        const softLift = -18 * Math.sin(Math.PI * t);
+        const sideSpread = (index - total / 2) * 2.2 * Math.sin(Math.PI * t);
+        return movePoints(points, sideSpread, softLift);
+      }
+
+      if (progress < 0.78) {
+        if (index < half) return interpolatePoints(row, final, smooth(flyStage));
+        const order = index - half;
+        const delayStep = half > 1 ? 0.35 / (half - 1) : 0;
+        const delay = order * delayStep;
+        const local = delayedPhase(flyStage, delay, 0.65);
+        const t = easeInOutCubic(local);
+        let points = interpolatePoints(row, final, t);
+        const arcLift = -150 * Math.sin(Math.PI * t);
+        const arcSide = -25 * Math.sin(Math.PI * t) * (1 - order / half);
+        const wobble = Math.sin(t * Math.PI * 4) * (1 - t) * 6;
+        return movePoints(points, arcSide, arcLift + wobble);
+      }
+      return final;
+    }
+
+    function drawShadow(index, total, progress) {
+      const half = total / 2;
+      if (index < half) return;
+      const flyStage = phase(progress, 0.34, 0.78);
+      if (flyStage <= 0 || flyStage >= 1) return;
+      const order = index - half;
+      const delayStep = half > 1 ? 0.35 / (half - 1) : 0;
+      const local = delayedPhase(flyStage, order * delayStep, 0.65);
+      const t = easeInOutCubic(local);
+      if (t <= 0 || t >= 1) return;
+      
+      const width = totalLength / total;
+      const cx = lerp(xStart + width * (index + 0.5), xStart + width * (order + 1), t);
+      
+      const ellipse = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+      ellipse.setAttribute("cx", cx);
+      ellipse.setAttribute("cy", yBase + 15);
+      ellipse.setAttribute("rx", width * 0.35);
+      ellipse.setAttribute("ry", 8);
+      ellipse.setAttribute("fill", `rgba(41,37,36,${0.18 * Math.sin(Math.PI * t)})`);
+      shadowGroup.appendChild(ellipse);
+    }
+
+    function setLine(line, x1, y1, x2, y2) {
+      line.setAttribute("x1", x1);
+      line.setAttribute("y1", y1);
+      line.setAttribute("x2", x2);
+      line.setAttribute("y2", y2);
+    }
+
+    function updateConceptGuides(progress, total) {
+      const slant = getSlant(total);
+      const bottomLeftX = xStart;
+      const bottomRightX = xStart + halfLength;
+      const topLeftX = xStart + slant;
+      const topRightX = xStart + halfLength + slant;
+      const shapePoints = `${topLeftX},${yTop} ${topRightX},${yTop} ${bottomRightX},${yBase} ${bottomLeftX},${yBase}`;
+
+      parallelogramFill.setAttribute("points", shapePoints);
+      orangeOutline.setAttribute("points", shapePoints);
+
+      const baseY = yBase + 30;
+      setLine(baseArrow, bottomLeftX, baseY, bottomRightX, baseY);
+      setLine(baseLeftGuide, bottomLeftX, yBase, bottomLeftX, baseY);
+      setLine(baseRightGuide, bottomRightX, yBase, bottomRightX, baseY);
+      baseLabel.setAttribute("x", (bottomLeftX + bottomRightX) / 2);
+      baseLabel.setAttribute("y", baseY + 22);
+      baseLabel.setAttribute("text-anchor", "middle");
+
+      const heightX = topRightX + 24;
+      setLine(heightArrow, heightX, yTop, heightX, yBase);
+      setLine(heightTopGuide, topRightX, yTop, heightX, yTop);
+      setLine(heightBottomGuide, bottomRightX, yBase, heightX, yBase);
+      heightLabel.setAttribute("x", heightX + 16);
+      heightLabel.setAttribute("y", yTop + r / 2 + 6);
+
+      formulaGuide.setAttribute("x", bottomRightX + 76);
+      formulaGuide.setAttribute("y", baseY + 22);
+
+      if (total < 20) {
+        approachText1.textContent = "Juring masih sedikit: tepinya masih";
+        approachText2.textContent = "tampak bergelombang/kasar.";
+      } else if (total < 50) {
+        approachText1.textContent = "Juring bertambah: tepi lengkung";
+        approachText2.textContent = "mulai mendekati garis lurus.";
+      } else {
+        approachText1.textContent = "Juring banyak: susunan makin rapat";
+        approachText2.textContent = "dan makin menyerupai jajar genjang.";
+      }
+
+      const conceptOpacity = smooth(phase(progress, 0.80, 0.94));
+      const finalOpacity = guideToggle.checked ? conceptOpacity : 0;
+      
+      conceptBack.setAttribute("opacity", finalOpacity);
+      conceptFront.setAttribute("opacity", finalOpacity);
+    }
+
+    function updateTexts(progress, total) {
+      const axisOpacity = smooth(phase(progress, 0.12, 0.28)) * (1 - smooth(phase(progress, 0.66, 0.82)));
+      const radiusOpacity = 1 - smooth(phase(progress, 0.20, 0.34)) + smooth(phase(progress, 0.78, 1.00));
+
+      axisGroup.setAttribute("opacity", axisOpacity);
+      radiusGuide.setAttribute("opacity", clamp(radiusOpacity));
+      updateConceptGuides(progress, total);
+
+      if (progress < 0.28) {
+        stageText.textContent = `Lingkaran dibagi menjadi ${total} juring sama besar.`;
+        info.innerHTML = `Tahap 1: lingkaran dipecah menjadi <b>${total}</b> juring. Semakin banyak juring, setiap juring makin tipis.`;
+      } else if (progress < 0.50) {
+        stageText.textContent = "Juring dibentangkan sehingga panjang totalnya 2πr.";
+        info.innerHTML = `Tahap 2: semua juring dibentangkan mengikuti keliling lingkaran. Panjang seluruh susunan mewakili <b>2πr</b>.`;
+      } else if (progress < 0.78) {
+        stageText.textContent = "Setengah juring dibalik lalu disisipkan ke sela juring lain.";
+        info.innerHTML = `Tahap 3: setengah juring dipindah ke atas dan disisipkan rapat. Karena hanya setengah keliling yang menjadi alas, panjang alasnya menjadi <b>½ × 2πr = πr</b>.`;
+      } else {
+        stageText.textContent = "Bentuk akhir adalah pendekatan jajar genjang.";
+        info.innerHTML = `Hasil akhir: susunan juring <b>mendekati jajar genjang</b>. Alasnya berasal dari setengah keliling, yaitu <b>πr</b>, dan tingginya adalah <b>r</b>. Maka luas lingkaran didekati oleh <b>alas × tinggi = πr × r = πr²</b>. Naikkan jumlah juring untuk melihat tepinya makin lurus.`;
+      }
+    }
+
+    function updateButtonsState(val) {
+      btnPrev.disabled = val <= STEPS[0];
+      btnNext.disabled = val >= STEPS[STEPS.length - 1];
+    }
+
+    function render() {
+      const total = Number(partsSlider.value);
+      const val = Number(animateSlider.value);
+      const progress = val / 100;
+
+      partsValue.textContent = total;
+      progressValue.textContent = Math.round(val) + "%"; 
+      piecesGroup.innerHTML = "";
+      shadowGroup.innerHTML = "";
+
+      for (let i = 0; i < total; i++) drawShadow(i, total, progress);
+      for (let i = 0; i < total; i++) {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("class", "piece");
+        path.setAttribute("fill", getColor(i, total));
+        path.setAttribute("d", polygonToPath(getAnimatedPoints(i, total, progress)));
+        piecesGroup.appendChild(path);
+      }
+
+      updateTexts(progress, total);
+      updateButtonsState(Math.round(val));
+    }
+
+    function animateSliderTo(targetValue) {
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      
+      const startValue = Number(animateSlider.value);
+      const startTime = performance.now();
+      
+      // Durasi diambil langsung dari pilihan kecepatan
+      const duration = Number(speedSelect.value);
+
+      function step(currentTime) {
+        const elapsed = currentTime - startTime;
+        let p = Math.min(elapsed / duration, 1);
+        const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        
+        const currentValue = startValue + (targetValue - startValue) * ease;
+        animateSlider.value = currentValue;
+        render();
+
+        if (p < 1) {
+          animationFrameId = requestAnimationFrame(step);
+        } else {
+          animateSlider.value = targetValue;
+          render();
+        }
+      }
+      animationFrameId = requestAnimationFrame(step);
+    }
+
+    animateSlider.addEventListener("input", () => {
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      render();
+    });
+    
+    partsSlider.addEventListener("input", render);
+    guideToggle.addEventListener("change", render);
+
+    btnNext.addEventListener("click", () => {
+      const currentRounded = Math.round(Number(animateSlider.value));
+      const nextVal = STEPS.find(s => s > currentRounded) ?? STEPS[STEPS.length - 1];
+      animateSliderTo(nextVal);
+    });
+
+    btnPrev.addEventListener("click", () => {
+      const currentRounded = Math.round(Number(animateSlider.value));
+      const prevVal = [...STEPS].reverse().find(s => s < currentRounded) ?? STEPS[0];
+      animateSliderTo(prevVal);
+    });
+
+    render();
+  </script>
+</body>
+</html>
